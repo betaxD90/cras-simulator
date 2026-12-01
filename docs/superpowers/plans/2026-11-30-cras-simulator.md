@@ -22,7 +22,7 @@
 
 ## Review Focus
 
-- Duas confirmações consecutivas da mesma ação devem avançar um único turno.
+- Duas confirmações consecutivas da mesma ação devem avançar um único turno. Na manhã do dia 3, buscar retorno ocupa o horário do bico cedo.
 - Centro POP e abordagem seguem acessíveis com bateria descarregada e sem visita ao CRAS.
 - O pernoite deve expirar sem apagar pedido continuado em espera nem o registro da noite.
 - Fechar e reabrir a oferta deve preservá-la. Recusa e “Seguir sem aceitar” devem encerrá-la sem travar a próxima ação.
@@ -52,6 +52,7 @@
 - `chooseAction(state, { turn, id }) → GameState`. Uma ação ausente, fora do turno ou já aplicada retorna a mesma referência. Uma ação válida devolve novo estado.
 - `GameState` expõe `scenario`, `turn`, `batteryCharged`, `overnight`, `request`, `pendingOffer`, `journal` e `nights`. `overnight` e `pendingOffer` começam em `null` e, quando presentes, contêm `{ kind: 'fixa' | 'pernoite', night: number }`. `request` começa como `{ status: 'sem-solicitacao', origin: null }`. `journal` guarda entradas `{ day, period, label }`. `nights` guarda um item por noite encerrada, com valores `pernoite`, `fixa` ou `sem-vaga`.
 
+- [ ] Rodar `git var GIT_AUTHOR_IDENT` antes do primeiro commit. Se faltar identidade, usar a identidade de commit do executor no próprio comando ou no repositório local. Usar os caminhos explícitos de cada tarefa ao preparar o commit.
 - [ ] Criar a base com `"type": "module"` e o script `"test": "node --test"`. Ignorar `node_modules/` e configurações ou saídas locais de compilação Android.
 - [ ] Adicionar em `tests/game.test.js` os testes `acessoPresencialSemBateria`, `carregarHabilita156`, `crasRegistraOrientacao` e `confirmacaoDuplicadaNaoAvanca`. Assertar que o início tem turno `0` e bateria descarregada, que a tarde oferece `pedir-pernoite-pop` após `visitar-pop`, que `carregar-celular` habilita `ligar-156`, que `visitar-cras` grava “Orientação sobre Cadastro Único” e que repetir um comando para o turno `0` mantém o turno em `1`.
 - [ ] Adicionar os testes `ofertaInicialExigePedido` e `pernoiteValeUmaNoite`. Confirmar pedido na tarde gera oferta no turno `2` nos três cenários. Uma oferta pendente exige aceitar, recusar ou seguir sem aceitar antes de encerrar a noite. Aceitar registra a futura noite 1. Encerrar a noite avança ao turno `3`, deixa `overnight` nulo e grava `['pernoite']`. Sem pedido, sem aceite ou após recusa, o histórico é `['sem-vaga']`.
@@ -75,6 +76,7 @@
   - Fixa mantém `overnight.kind === 'fixa'` e `request.status === 'fixa-aceita'`. A manhã permite `fazer-bico`, `descansar` ou `encaminhar-documento`. A tarde permite `preparar-bico`.
   - Pernoite grava `['pernoite', 'pernoite']` e deixa `overnight === null` na manhã do dia 3, com pedido em espera e origem Centro POP.
   - Espera grava `['pernoite', 'sem-vaga']`. `acompanhar-pedido` ocupa um período, registra “Recebeu orientação para o próximo contato” e mantém a origem no pedido. Com ou sem acompanhamento, é possível chegar ao turno `9`.
+- [ ] Adicionar `buscarRetornoDisputaManhaComBico`. A partir da mesma manhã 3 em espera, verificar que `acompanhar-pedido` e `fazer-bico` estão disponíveis. Confirmar o acompanhamento avança para a tarde, retira o bico cedo das ações, registra o próximo contato e mantém o pedido em espera. Na execução alternativa, confirmar o bico registra o compromisso em `completed` ao fechar a partida. Após `consultar-disponibilidade` num caminho sem pedido, verificar que o estado permanece `sem-solicitacao`.
 - [ ] Adicionar os testes `recusarFixaMantemEspera`, `seguirSemAceitarFechaOferta` e `resumoRegistraTresNoitesUmaVez`. A recusa e o avanço sem aceite deixam `pendingOffer === null`, preservam turno `5` e registram noite sem vaga ao concluir. Um segundo `encerrar-noite` no turno final mantém exatamente três registros.
 - [ ] Executar `npm.cmd test`. Resultado esperado antes da implementação, testes do dia 1 aprovados e novas asserções reprovadas.
 - [ ] Implementar o conteúdo e as transições dos dias 2 e 3. As rotas de pedido continuado usam `pedir-continuado-pop` e `pedir-continuado-abordagem`. No dia 3, `acompanhar-pedido` exige pedido em espera e `consultar-disponibilidade` cobre a busca espontânea sem pedido ativo. Ambas ocupam um período, registram o próximo contato e aparecem apenas enquanto esse contato do dia ainda não foi registrado. Com vaga fixa aceita, o cartão de acolhimento mostra “Vaga fixa confirmada” e as opções pessoais são suficientes para completar a partida.
@@ -94,11 +96,11 @@
 
 - [ ] Adicionar em `tests/session.test.js` os testes `previewVoltarEPausaPreservamTurno`, `confirmarSoUmaVez`, `voltarDaOfertaPreservaOferta` e `repetirLimpaPartidaETrocaCenario`. Cobrir cancelamento de prévia com turno inalterado, retomada do mesmo turno, duas confirmações com avanço de uma, oferta ainda disponível após fechar o diálogo, e replay com turno `0`, bateria descarregada, agenda e noites vazias. Pelo início, escolher outro cenário preservando apenas a preferência de áudio da sessão.
 - [ ] Executar `npm.cmd test`. Resultado esperado antes da implementação, falha nos novos testes por ausência de `www/session.js`.
-- [ ] Implementar `createSession` e `dispatch` com as funções das tarefas 1 e 2. Vincular o botão Voltar da interface e a tecla Escape ao evento de retorno. O botão permanece acessível nos diálogos e na pausa.
+- [ ] Implementar `createSession` e `dispatch` com as funções das tarefas 1 e 2. Vincular o botão Voltar da interface, a tecla Escape e o retorno pelo histórico da WebView ao evento de retorno nas vistas internas. O botão permanece acessível nos diálogos e na pausa.
 - [ ] Escrever as quatro telas e os diálogos. Mostrar “Onde dormir hoje” e “Solicitação de vaga continuada” como rótulos independentes. Mostrar o período disponível, custo da ação, agenda, retorno da equipe e as três noites no resumo. Usar texto legível, foco visível e botões adequados ao toque.
 - [ ] Adicionar faixa ambiente curta e original empacotada em `www/assets/ambiente.wav`. Começar com áudio desligado. Alternar na pausa e suspender ao colocar o app em segundo plano. A retomada volta a reproduzir somente quando a preferência estiver ativa.
 - [ ] Executar `npm.cmd test`. Resultado esperado, regras e sessão aprovadas.
-- [ ] Servir o conteúdo com `python -m http.server 4173 --bind 127.0.0.1 --directory www` e abrir `http://127.0.0.1:4173/` no Chrome. Em 360 × 800, executar A1, A2, A4 e A5 da spec, testar um caminho com teclado e conferir que os controles permanecem legíveis. Alternar o áudio e verificar as três noites no resumo.
+- [ ] Servir o conteúdo com `python -m http.server 4173 --bind 127.0.0.1 --directory www` e abrir `http://127.0.0.1:4173/` no Chrome. Em 360 × 800, executar A1, A2, A4 e A5 da spec, testar um caminho com teclado e verificar que a largura da página não excede a área visível e que os botões de ação e confirmação são alcançáveis. Em A4, acionar **Seguir sem aceitar**, confirmar que o turno continua disponível para encerrar a noite e verificar **Sem vaga confirmada** no resumo. Alternar o áudio e verificar as três noites no resumo.
 - [ ] Registrar a tarefa com `git add www/index.html www/styles.css www/session.js www/app.js www/assets/ambiente.wav tests/session.test.js` e `git commit -m "feat: adiciona a interface jogavel do simulador"`.
 
 ### Tarefa 4 — Compilar, instalar e validar o APK offline
@@ -129,6 +131,7 @@ finally { Pop-Location }
   Resultado esperado, testes aprovados, `BUILD SUCCESSFUL` e APK gerado. Em outra máquina, ajustar `JAVA_HOME` para o JDK 21 local.
 
 - [ ] Verificar a assinatura do APK com `apksigner verify` no Build Tools 35.0.0. Executar `adb devices`, identificar o serial e confirmar `CRAS_Android` com `adb -s <serial> emu avd name`. Executar `adb -s <serial> install -r android/app/build/outputs/apk/debug/app-debug.apk` e abrir o app com `adb -s <serial> shell am start -W -n br.com.crassimulator.app/.MainActivity`. Resultado esperado, `Success` e `Status: ok`.
-- [ ] No dispositivo virtual, ativar modo avião e confirmar que Wi‑Fi e dados estão desativados. Reabrir o app e executar A3 em todas as variantes, A4 com uma recusa e A5 com pausa, retorno e replay. Confirmar que conteúdo e áudio funcionam e que as variações chegam à terceira noite. Restaurar a rede do emulador depois.
+- [ ] No dispositivo virtual, anotar o estado da rede, ativar modo avião e confirmar que Wi-Fi e dados estão desativados. Encerrar o processo do jogo com `adb -s <serial> shell am force-stop br.com.crassimulator.app` e abrir pelo lançador. Conferir silêncio inicial e **Pausar → Som ambiente → Continuar**. O áudio local toca na partida e fica silencioso na pausa, em segundo plano e no resumo.
+- [ ] Ainda offline, executar A3 nas três variantes, A4 com **Seguir sem aceitar** e A5 com pausa, retorno e replay. No cenário em espera, jogar uma vez buscando retorno de manhã e outra escolhendo o bico cedo. Conferir a diferença na agenda e no resumo. Pressionar o botão Voltar do Android com uma prévia aberta e verificar que o turno é preservado. Ao terminar, restaurar o estado anterior da rede do emulador.
 - [ ] Registrar no resultado da tarefa o APK, versão do SDK, nome do dispositivo e resultado de cada critério A1–A6. Aplicar a pergunta de avaliação da spec quando houver jogadores disponíveis. O teste técnico pode ser concluído antes dessa sessão.
 - [ ] Registrar a tarefa com `git add .gitignore package.json package-lock.json capacitor.config.json android` e `git commit -m "build: empacota o simulador para Android"`.
