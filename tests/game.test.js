@@ -95,3 +95,14 @@ test('partida chega ao resumo após dez noites',()=>{
   assert.equal(session.game.turn,30); assert.equal(session.game.nights.length,10);
   assert.equal(session.game.crimeJobs,9); assert.equal(getActions(session.game).length,0);
 });
+
+test('memórias dos encontros mudam somente em ações confirmadas e reiniciam',()=>{
+  let session=dispatch(createSession(),{type:'start',scenario:'pernoite'});
+  session=dispatch(session,{type:'preview',actionId:'visitar-cras'});
+  session=dispatch(session,{type:'back'}); assert.equal(session.game.supportVisits,0);
+  session=dispatch(session,{type:'preview',actionId:'visitar-cras'}); session=dispatch(session,{type:'confirm'});
+  assert.equal(session.game.supportVisits,1); assert.equal(session.game.turn,1);
+  let game=createGame(); game.turn=3; game=doIt(game,'fazer-bico'); assert.equal(game.marketVisits,1);
+  assert.equal(chooseAction(game,{turn:3,id:'fazer-bico'}),game);
+  session=dispatch(session,{type:'replay'}); assert.equal(session.game.supportVisits,0); assert.equal(session.game.marketVisits,0);
+});

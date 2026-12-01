@@ -4,7 +4,7 @@ O projeto é um piloto offline em português, com dez dias e três cenários de 
 
 ## Executar no navegador
 
-Com Node.js 24 instalado, execute `npm ci`, depois `python -m http.server 4173 --bind 127.0.0.1 --directory www` e acesse `http://127.0.0.1:4173/`. O som começa desligado e pode ser ativado na pausa. A partida permanece na memória enquanto o aplicativo está aberto.
+Com Node.js 24 instalado, execute `npm ci`, depois `python -m http.server 4173 --bind 127.0.0.1 --directory www` e acesse `http://127.0.0.1:4173/`. O som começa desligado e pode ser ativado na pausa. A partida permanece na memória enquanto o aplicativo está aberto. No bairro, use WASD ou as setas para movimentar Joana, ou mantenha pressionados os botões direcionais. Aproxime-se de um personagem e use E ou o botão de conversa. Abrir e fechar conversas não consome o período.
 
 ## Gerar o APK de depuração
 

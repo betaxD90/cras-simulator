@@ -1,7 +1,7 @@
 import { SCENARIOS } from './scenarios.js';
 const action = (id, label, consumesTurn = true) => ({ id, label, consumesTurn });
 export function createGame(scenario = 'pernoite') {
-  return { scenario: SCENARIOS[scenario] ? scenario : 'pernoite', turn: 0, batteryCharged: false, overnight: null, request: { status: 'sem-solicitacao', origin: null }, pendingOffer: null, journal: [], nights: [], consulted: false, money: 10, pressure: 0, ties: 0, crimeJobs: 0, police: 0, hungerDays: 0, medicine: 0, clothing: 0, spending: { food: 0, medicine: 0, clothing: 0 }, networkReputation: 50, crimeReputation: 0, mood: 70, dirty: false, policeStops: 0, encounter: null, socialTalkDone: false, socialTalkPending: false, cooldownOffer: false, cooldownDay: 0, crimeToday: false };
+  return { scenario: SCENARIOS[scenario] ? scenario : 'pernoite', turn: 0, batteryCharged: false, overnight: null, request: { status: 'sem-solicitacao', origin: null }, pendingOffer: null, journal: [], nights: [], consulted: false, money: 10, pressure: 0, ties: 0, crimeJobs: 0, marketVisits: 0, supportVisits: 0, police: 0, hungerDays: 0, medicine: 0, clothing: 0, spending: { food: 0, medicine: 0, clothing: 0 }, networkReputation: 50, crimeReputation: 0, mood: 70, dirty: false, policeStops: 0, encounter: null, socialTalkDone: false, socialTalkPending: false, cooldownOffer: false, cooldownDay: 0, crimeToday: false };
 }
 function coreActions(s) {
   if (s.turn >= 30) return [];
@@ -47,7 +47,7 @@ export function getActions(s) {
 export function chooseAction(s, command) {
   const a = getActions(s).find(x => x.id === command.id);
   if (command.turn !== s.turn || !a) return s;
-  const n = structuredClone(s); const { id } = command; const day = Math.floor(s.turn / 3) + 1; const period = ['Manhã','Tarde','Noite'][s.turn % 3];
+  const n = structuredClone(s); const { id } = command; if (['fazer-bico','buscar-trabalho'].includes(id)) n.marketVisits++; if (['visitar-cras','buscar-apoio'].includes(id)) n.supportVisits++; const day = Math.floor(s.turn / 3) + 1; const period = ['Manhã','Tarde','Noite'][s.turn % 3];
   if (!a.consumesTurn) {
     if (id === 'policia-explicar' || id === 'policia-contestar') {
       n.police = Math.min(100, n.police + (id === 'policia-contestar' ? 15 : 0)); n.policeStops++;
