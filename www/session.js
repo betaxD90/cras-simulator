@@ -9,6 +9,6 @@ export function dispatch(s, e) {
   if (e.type === 'resume' && s.screen === 'pausa') return {...s, screen:'partida'};
   if (e.type === 'back') return s.screen === 'pausa' ? {...s, screen:'partida'} : {...s, confirmation:null};
   if (e.type === 'preview' && s.screen === 'partida' && getActions(s.game).some(a => a.id === e.actionId)) return {...s, confirmation:{turn:s.game.turn,id:e.actionId}};
-  if (e.type === 'confirm' && s.screen === 'partida' && s.confirmation) { const game=chooseAction(s.game,s.confirmation); return {...s, game, confirmation:null, screen:game.turn === 9 ? 'resumo' : 'partida'}; }
+  if (e.type === 'confirm' && s.screen === 'partida' && s.confirmation) { const game=chooseAction(s.game,s.confirmation); return {...s, game, confirmation:null, screen:game.turn === 30 ? 'resumo' : 'partida'}; }
   return s;
 }
