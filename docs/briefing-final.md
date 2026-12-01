@@ -32,6 +32,10 @@ O piloto atual usa exploração 2D em vista superior com visual pixel art. Joana
 
 Android, novos assets gerados por provedor, multiplayer, login, anúncios, compras reais, publicação em loja, persistência entre sessões e uma área maior do bairro ficam para uma etapa posterior. O próximo passo recomendado é testar em dispositivos físicos e observar jogadores antes de ampliar o mapa ou as regras.
 
+## Direção visual futura
+
+Foi definida uma nova direção para planejamento: Godot, recepção ficcional à noite, orientação retrato 360×640, pixel art em grade fixa com 16 cores e ampliação inteira, personagens 24×40 px com quatro quadros e áudio completo planejado desde o início. Essa direção ainda não foi implementada e não substitui o piloto web descrito acima. Consulte [`direcao-estetica-pixel-art.md`](direcao-estetica-pixel-art.md) e [`plano-implementacao-visual-godot.md`](plano-implementacao-visual-godot.md) para decisões abertas, dependências e etapas recomendadas.
+
 ## Como executar
 
 ```powershell

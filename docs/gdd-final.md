@@ -84,3 +84,22 @@ O som ambiente é local, opcional e desligado por padrão. Não há login, anún
 ## 10. Próximas etapas
 
 Testar em celulares físicos, observar jogadores, revisar representação com profissionais da assistência e pessoas com experiência de situação de rua, e só então decidir se o mapa deve crescer ou ser portado para Android. Assets externos ou gerados devem ter licença, proveniência e validação registradas antes de entrar no projeto.
+
+## 11. Direção visual e técnica para a próxima implementação
+
+As definições abaixo foram acrescentadas após o GDD do piloto. São o **alvo planejado**, não uma descrição do runtime atualmente implementado:
+
+- Engine alvo: Godot; versão e plataforma de exportação ainda precisam ser decididas.
+- Composição retrato, resolução lógica 360×640 px, pixel art em grade fixa e ampliação inteira sem interpolação.
+- Paleta fixa de 16 cores; HEX e funções ainda serão propostos e revisados.
+- Cena principal desejada: recepção ficcional do CRAS numa noite paulistana; somente recepção e postes têm luz quente.
+- Joana: moletom cinza e mochila grande. Personagens: 24×40 px por quadro, quatro quadros; cobertura de estados ainda em aberto.
+- Áudio completo desde o plano: música curta de violão e teclado com camadas por período e efeitos curtos para toque, acerto, portão e chamada de senha.
+
+Consulte [`direcao-estetica-pixel-art.md`](direcao-estetica-pixel-art.md) para especificação e decisões abertas, e [`plano-implementacao-visual-godot.md`](plano-implementacao-visual-godot.md) para fases e aceite.
+
+### Compatibilidade com o piloto existente
+
+Este GDD também registra o piloto atual: navegador, exploração em vista superior, bairro aberto e som ambiente opcional/desligado por padrão. A nova direção não prova migração para Godot, não substitui automaticamente a câmera atual e não modifica o motor narrativo. A estratégia de manter, portar ou substituir o runtime permanece em aberto.
+
+O GDD atual não define eventos de fila, senha chamada ou interação de portão. Os SFX correspondentes só podem ser conectados se houver evento existente ou se uma mudança de gameplay for especificada separadamente. Nenhuma sinalização deve sugerir procedimento oficial de uma unidade real.
