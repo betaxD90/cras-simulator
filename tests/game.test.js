@@ -46,3 +46,52 @@ test('fechar oferta preserva a oferta e repetir reinicia a partida',()=>{
   s=dispatch(s,{type:'replay'});
   assert.equal(s.game.turn,0); assert.equal(s.game.pendingOffer,null); assert.deepEqual(s.game.nights,[]);
 });
+
+
+
+test('crime aumenta reputação e suspeita; bico melhora a relação com a rede',()=>{
+  let s=createGame(); s.turn=4;
+  assert.match(getActions(s)[0].label,/campana por R\$ 50/);
+  s=doIt(s,'aceitar-convite'); assert.equal(s.police,40); assert.equal(s.networkReputation,40); assert.equal(s.crimeReputation,20);
+  s.turn=9; const money=s.money; s=doIt(s,'buscar-trabalho');
+  assert.equal(s.money,money+5); assert.equal(s.networkReputation,50); assert.match(s.journal.at(-1).label,/atrapalhou/);
+});
+
+test('enquadro acima de 70, conversa aos 80 e espera com queda diária',()=>{
+  let s=createGame(); s.turn=4; s=doIt(s,'aceitar-convite');
+  s.turn=7; s=doIt(s,'aceitar-convite'); assert.equal(s.police,80); assert.equal(s.encounter,'police');
+  s=doIt(s,'policia-contestar'); assert.equal(s.police,95); assert.equal(s.encounter,'social');
+  s=doIt(s,'vou-pensar'); assert.equal(s.encounter,'cooldown'); assert.ok(s.socialTalkDone);
+  s=doIt(s,'aceitar-espera'); assert.equal(s.cooldownDay,4);
+  s=doIt(s,'encerrar-noite');
+  assert.equal(has(s,'buscar-trabalho'),false); assert.equal(has(s,'aceitar-convite'),false);
+  s=doIt(s,'buscar-apoio'); s=doIt(s,'seguir'); s=doIt(s,'encerrar-noite'); assert.equal(s.police,75);
+});
+
+test('fome e noite na rua afetam ânimo e aparência; cuidado reverte roupas sujas',()=>{
+  let s=createGame(); s.money=0; s.turn=2; s=doIt(s,'encerrar-noite');
+  assert.equal(s.mood,50); assert.equal(s.dirty,true);
+  s=doIt(s,'cuidar-aparencia'); assert.equal(s.dirty,false); assert.equal(s.networkReputation,55);
+  s.dirty=true; s.mood=20; s.turn=7; s=doIt(s,'pedir-pernoite-novo'); assert.equal(s.pendingOffer,null);
+});
+
+test('alimentação, remédio e roupas são pagos e falta de comida fica registrada',()=>{
+  let s=createGame(); s.money=70; s.turn=3;
+  s=doIt(s,'comprar-remedio'); s=doIt(s,'comprar-roupa');
+  assert.equal(s.turn,3); assert.equal(s.money,27);
+  s.turn=5; s=doIt(s,'encerrar-noite'); assert.equal(s.money,12);
+  s.turn=8; s=doIt(s,'encerrar-noite'); assert.equal(s.hungerDays,1);
+  assert.deepEqual(s.spending,{food:15,medicine:18,clothing:25});
+  assert.equal(has(s,'comprar-remedio'),false);
+});
+
+test('partida chega ao resumo após dez noites',()=>{
+  let session=dispatch(createSession(),{type:'start',scenario:'espera'});
+  while(session.screen==='partida'){
+    const g=session.game;
+    const id=g.encounter==='police'?'policia-explicar':g.encounter==='social'?'vou-pensar':g.encounter==='cooldown'?'recusar-espera':g.pendingOffer?'recusar-oferta':g.turn%3===2?'encerrar-noite':(Math.floor(g.turn/3)>=1 && g.turn%3===1)?'aceitar-convite':getActions(g)[0].id;
+    session=dispatch(session,{type:'preview',actionId:id}); session=dispatch(session,{type:'confirm'});
+  }
+  assert.equal(session.game.turn,30); assert.equal(session.game.nights.length,10);
+  assert.equal(session.game.crimeJobs,9); assert.equal(getActions(session.game).length,0);
+});

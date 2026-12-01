@@ -1,6 +1,6 @@
 # CRAS Simulator — piloto
 
-O projeto é um piloto offline em português, com três dias e três cenários de resposta para um pedido de acolhimento continuado. A história e as disponibilidades são fictícias.
+O projeto é um piloto offline em português, com dez dias e três cenários de resposta para um pedido de acolhimento continuado. A história e as disponibilidades são fictícias.
 
 ## Executar no navegador
 
